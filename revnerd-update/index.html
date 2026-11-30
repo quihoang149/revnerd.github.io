@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>revnerd: blog về reverse engineering và mấy thứ linh tinh</title>
+  <meta name="description" content="CVE Research, Malware Analysis, CTF Writeup và lảm nhảm về công nghệ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #17203a;
+      --muted: #5a6480;
+      --line: #d5dbea;
+      --accent: #2b45c4;
+      --mark: #ffe14d;
+      --mark-ink: #17203a;
+      --cve: #c2362b;
+      --mal: #7b3fc4;
+      --ctf: #0b7a6b;
+      --rant: #a85f00;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      --sans: "Be Vietnam Pro", system-ui, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --bg: #141a2e;
+      --panel: #1b2340;
+      --ink: #e6e9f5;
+      --muted: #9aa4c4;
+      --line: #313b61;
+      --accent: #93a7ff;
+      --cve: #ff8278;
+      --mal: #c79bff;
+      --ctf: #52d3bd;
+      --rant: #ffb454;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 var(--sans);
+    }
+    ::selection { background: var(--mark); color: var(--mark-ink); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+    /* Thanh trên cùng */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+    .brand { font: 700 1rem var(--mono); color: var(--ink); text-decoration: none; }
+    nav { display: flex; align-items: center; gap: 18px; font-size: .92rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    .theme {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 12px;
+      cursor: pointer;
+    }
+
+    /* Phần đầu trang */
+    header.hero { padding-top: 48px; padding-bottom: 56px; }
+    h1 {
+      font: 800 clamp(3rem, 13vw, 6.5rem)/1 var(--mono);
+      letter-spacing: -.06em;
+    }
+    .lead { max-width: 34em; margin-top: 18px; font-size: 1.1rem; color: var(--muted); }
+
+    /* Hex dump: điểm nhấn của trang */
+    .dump {
+      margin-top: 36px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+      font: 400 .84rem/2 var(--mono);
+      overflow-x: auto;
+    }
+    .row { display: flex; gap: 22px; white-space: pre; }
+    .addr { color: var(--muted); }
+    .hex span { display: inline-block; padding: 0 .3ch; }
+    .asc { color: var(--accent); }
+    .asc span { display: inline-block; width: 1ch; }
+    .dump span.on { background: var(--mark); color: var(--mark-ink); }
+
+    /* Chủ đề */
+    h2 { font-size: 1.35rem; margin-bottom: 18px; }
+    .topics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .topic {
+      --c: var(--accent);
+      text-align: left;
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--c);
+      border-radius: 4px 8px 8px 4px;
+      padding: 16px 18px;
+      cursor: pointer;
+    }
+    .topic:hover { border-color: var(--c); }
+    .topic[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+    .topic strong { display: flex; justify-content: space-between; gap: 12px; font: 700 1rem var(--mono); color: var(--c); }
+    .topic span.desc { display: block; margin-top: 6px; font-size: .92rem; color: var(--muted); }
+    [data-cat="cve"]  { --c: var(--cve); }
+    [data-cat="mal"]  { --c: var(--mal); }
+    [data-cat="ctf"]  { --c: var(--ctf); }
+    [data-cat="rant"] { --c: var(--rant); }
+
+    /* Bài viết */
+    section { padding-bottom: 56px; }
+    .posts-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .reset { font: inherit; font-size: .9rem; color: var(--accent); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+    .post { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+    .post time { font: .85rem/1.9 var(--mono); color: var(--muted); }
+    .post h3 { font-size: 1.08rem; line-height: 1.5; }
+    .post h3 a { color: var(--ink); text-decoration: none; }
+    .post h3 a:hover { color: var(--accent); text-decoration: underline; }
+    .post p { color: var(--muted); font-size: .95rem; }
+    .post small { color: var(--c); font: 700 .8rem var(--mono); }
+    .empty { border: 1px dashed var(--line); border-radius: 8px; padding: 34px 20px; text-align: center; color: var(--muted); }
+    .empty code { display: block; margin-bottom: 8px; font: 700 1.1rem var(--mono); color: var(--ink); }
+
+    #about p { max-width: 38em; }
+
+    footer.wrap { border-top: 1px solid var(--line); padding-top: 22px; padding-bottom: 36px; font-size: .9rem; color: var(--muted); }
+
+    @media (max-width: 620px) {
+      .topics { grid-template-columns: 1fr; }
+      .post { grid-template-columns: 1fr; gap: 4px; }
+      .row { gap: 12px; }
+      .dump { font-size: .72rem; padding: 12px; }
+      .addr { display: none; }
+      header.hero { padding-top: 24px; padding-bottom: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap top">
+    <a class="brand" href="./">revnerd</a>
+    <nav>
+      <a href="#posts">Bài viết</a>
+      <a href="#about">Giới thiệu</a>
+      <button class="theme" type="button" id="theme">Nền tối</button>
+    </nav>
+  </div>
+
+  <header class="wrap hero">
+    <h1>revnerd</h1>
+    <p class="lead">Blog nhỏ về reverse engineering, bảo mật và mấy thứ linh tinh. Mổ được gì thì ghi lại nấy.</p>
+    <div class="dump" id="dump" aria-label="Hex dump của dòng chữ: revnerd: break it, read it, write it down."></div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="topics-title">
+      <h2 id="topics-title">Chủ đề</h2>
+      <div class="topics">
+        <button class="topic" type="button" data-cat="cve" aria-pressed="false">
+          <strong>CVE Research <b>0</b></strong>
+          <span class="desc">Phân tích lỗ hổng và dựng PoC.</span>
+        </button>
+        <button class="topic" type="button" data-cat="mal" aria-pressed="false">
+          <strong>Malware Analysis <b>0</b></strong>
+          <span class="desc">Phân tích tĩnh, phân tích động, IOC.</span>
+        </button>
+        <button class="topic" type="button" data-cat="ctf" aria-pressed="false">
+          <strong>CTF Writeup <b>0</b></strong>
+          <span class="desc">Lời giải các bài CTF, kể cả những hướng đi cụt.</span>
+        </button>
+        <button class="topic" type="button" data-cat="rant" aria-pressed="false">
+          <strong>Shitpost <b>0</b></strong>
+          <span class="desc">Lảm nhảm về công nghệ. Không đảm bảo bổ ích.</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="posts" aria-labelledby="posts-title">
+      <div class="posts-head">
+        <h2 id="posts-title">Bài viết</h2>
+        <button class="reset" type="button" id="reset" hidden>Xem tất cả</button>
+      </div>
+      <div id="list" aria-live="polite"></div>
+    </section>
+
+    <section id="about">
+      <h2>Giới thiệu</h2>
+      <p>Đây là nơi mình lưu ghi chép khi vọc vạch reverse engineering và bảo mật, thỉnh thoảng xen vài bài nói nhảm.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    © 2026 revnerd. Mã nguồn trên <a href="https://github.com/quihoang149/revnerd.github.io">GitHub</a>.
+    Email me: tanghoangqui542@gmail.com
+  </footer>
+
+  <script>
+    /* ===== THÊM BÀI VIẾT Ở ĐÂY =====
+       cat: "cve" | "mal" | "ctf" | "rant"
+       Ví dụ (bỏ dấu // để dùng):
+    */
+    const POSTS = [
+      { cat: "ctf", date: "2026-04-20", title: "TexSAW CTF 2026: Ragebait (Reverse)", summary: "Tìm đúng một hàm thật trong bảng 1009 hàm, rồi đảo ngược phép băm cơ số 131 để lấy flag.", url: "posts/ragebait.html" },
+      // { cat: "ctf", date: "2026-12-01", title: "Tên bài viết", summary: "Mô tả ngắn.", url: "posts/ten-bai.html" },
+    ];
+
+    const NAMES = { cve: "CVE Research", mal: "Malware Analysis", ctf: "CTF Writeup", rant: "Shitpost" };
+    const $ = (id) => document.getElementById(id);
+
+    function el(tag, text, parent) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    /* Danh sách bài viết và bộ lọc */
+    let active = null;
+    function render() {
+      const list = $("list");
+      list.textContent = "";
+      const shown = POSTS
+        .filter((p) => !active || p.cat === active)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (!shown.length) {
+        const box = el("div", "", list);
+        box.className = "empty";
+        el("code", "0 bytes", box);
+        el("p", active ? "Mục " + NAMES[active] + " chưa có bài nào." : "Chưa có bài viết nào. Bài đầu tiên đang được compile.", box);
+      }
+
+      shown.forEach((p) => {
+        const item = el("article", "", list);
+        item.className = "post";
+        item.dataset.cat = p.cat;
+        el("time", p.date, item).dateTime = p.date;
+        const body = el("div", "", item);
+        el("a", p.title, el("h3", "", body)).href = p.url;
+        el("p", p.summary, body);
+        el("small", NAMES[p.cat], body);
+      });
+
+      document.querySelectorAll(".topic").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.cat === active));
+        b.querySelector("b").textContent = POSTS.filter((p) => p.cat === b.dataset.cat).length;
+      });
+      $("reset").hidden = !active;
+    }
+
+    document.querySelectorAll(".topic").forEach((b) => {
+      b.addEventListener("click", () => {
+        active = active === b.dataset.cat ? null : b.dataset.cat;
+        render();
+        if (active) $("posts").scrollIntoView({ block: "nearest" });
+      });
+    });
+    $("reset").addEventListener("click", () => { active = null; render(); });
+
+    /* Hex dump: rê chuột hoặc chạm vào byte để thấy ký tự tương ứng */
+    const MESSAGE = "revnerd: break it, read it, write it down.";
+    const narrow = window.matchMedia("(max-width: 620px)");
+
+    function drawDump() {
+      const dump = $("dump");
+      dump.textContent = "";
+      const size = narrow.matches ? 8 : 16;
+      for (let start = 0; start < MESSAGE.length; start += size) {
+        const row = el("div", "", dump);
+        row.className = "row";
+        row.setAttribute("aria-hidden", "true");
+        el("span", start.toString(16).padStart(8, "0"), row).className = "addr";
+        const hex = el("span", "", row);
+        const asc = el("span", "", row);
+        hex.className = "hex";
+        asc.className = "asc";
+        for (let i = start; i < start + size; i++) {
+          const ch = MESSAGE[i];
+          const h = el("span", ch ? ch.charCodeAt(0).toString(16).padStart(2, "0") : "  ", hex);
+          const a = el("span", ch || " ", asc);
+          if (ch) h.dataset.i = a.dataset.i = i;
+        }
+      }
+    }
+
+    function highlight(event) {
+      const i = event.target.dataset.i;
+      $("dump").querySelectorAll("[data-i]").forEach((s) => s.classList.toggle("on", s.dataset.i === i));
+    }
+    $("dump").addEventListener("pointerover", highlight);
+    $("dump").addEventListener("pointerleave", () => {
+      $("dump").querySelectorAll(".on").forEach((s) => s.classList.remove("on"));
+    });
+    narrow.addEventListener("change", drawDump);
+
+    /* Nền sáng / tối */
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      $("theme").textContent = theme === "dark" ? "Nền sáng" : "Nền tối";
+    }
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    setTheme(saved || "light");
+    $("theme").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+
+    drawDump();
+    render();
+  </script>
+</body>
+</html>
