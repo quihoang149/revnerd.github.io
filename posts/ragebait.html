@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TexSAW CTF 2026: Ragebait (Reverse) | revnerd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #17203a;
+      --muted: #5a6480;
+      --line: #d5dbea;
+      --accent: #2b45c4;
+      --mark: #ffe14d;
+      --mark-ink: #17203a;
+      --cve: #c2362b;
+      --mal: #7b3fc4;
+      --ctf: #0b7a6b;
+      --rant: #a85f00;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      --sans: "Be Vietnam Pro", system-ui, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --bg: #141a2e;
+      --panel: #1b2340;
+      --ink: #e6e9f5;
+      --muted: #9aa4c4;
+      --line: #313b61;
+      --accent: #93a7ff;
+      --cve: #ff8278;
+      --mal: #c79bff;
+      --ctf: #52d3bd;
+      --rant: #ffb454;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 var(--sans);
+    }
+    ::selection { background: var(--mark); color: var(--mark-ink); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+    /* Thanh trên cùng */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+    .brand { font: 700 1rem var(--mono); color: var(--ink); text-decoration: none; }
+    nav { display: flex; align-items: center; gap: 18px; font-size: .92rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    .theme {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 12px;
+      cursor: pointer;
+    }
+
+
+    article.wu { padding-top: 24px; padding-bottom: 56px; max-width: 800px; }
+    h1 { font: 800 clamp(2rem, 7vw, 3.2rem)/1.15 var(--mono); letter-spacing: -.04em; }
+    .meta { margin: 12px 0 32px; color: var(--muted); font-size: .95rem; }
+    .meta b { color: var(--ctf); font: 700 .9rem var(--mono); margin-right: 10px; }
+    h2 { font-size: 1.35rem; margin: 40px 0 14px; }
+    p, ol, ul { margin-bottom: 16px; }
+    ol, ul { padding-left: 24px; }
+    li { margin-bottom: 8px; }
+    code { font: .88em var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+    .shot { display: block; width: fit-content; max-width: 100%; margin: 0 auto 18px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+    .shot img { display: block; max-width: 100%; height: auto; }
+    .code { margin-bottom: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .bar { display: flex; justify-content: space-between; padding: 6px 14px; border-bottom: 1px solid var(--line); font: .82rem var(--mono); color: var(--muted); }
+    .copy { font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; }
+    pre { overflow-x: auto; padding: 14px; }
+    pre code { background: none; border: 0; padding: 0; font-size: .82rem; line-height: 1.7; overflow-wrap: normal; }
+    .math { text-align: center; font-size: 1.1rem; margin: 12px 0; }
+    .flag { text-align: center; }
+    .flag code { display: inline-block; background: var(--mark); color: var(--mark-ink); padding: 8px 14px; font-weight: 700; }
+    footer.wrap { max-width: 800px; border-top: 1px solid var(--line); padding-top: 22px; padding-bottom: 36px; font-size: .9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap top">
+    <a class="brand" href="../">revnerd</a>
+    <nav>
+      <a href="../#posts">Bài viết</a>
+      <a href="../#about">Giới thiệu</a>
+      <button class="theme" type="button" id="theme">Nền tối</button>
+    </nav>
+  </div>
+  <main>
+  <article class="wrap wu">
+    <h1>Ragebait (Reverse)</h1>
+    <p class="meta"><b>CTF Writeup</b> TexSAW CTF 2026, diễn ra 28/03 – 29/03. Tác giả: Tăng Hoàng Quí.</p>
+
+<p>Đúng như cái tên của nó, bài này thực sự rất ragebait nếu bạn thiếu kinh nghiệm và dựa dẫm quá mức vào AI (me and Gemini core :3).</p>
+
+<h2>Hàm main</h2>
+<p>Nhét file chall của chúng ta vào IDA để dịch ngược và vào hàm main, chúng ta sẽ quan sát được luồng chạy khá đơn giản của con này.</p>
+<a class="shot" href="ragebait/main.png"><img src="ragebait/main.png" width="786" height="244" alt="Mã giả hàm main trong IDA" loading="lazy"></a>
+<p>Hàm sẽ kiểm tra độ dài đầu vào, nếu số kí tự không phải 32 là nhót. Sau đó đưa đầu vào này vào một hàm <code>sub_401216</code> rồi lấy kết quả chia dư cho 1009 (<code>0x3F1</code>) và đưa vào biến <code>v4</code> rồi gọi một giá trị trong mảng <code>off_44E080</code> ở vị trí <code>v4</code> với giá trị đầu vào làm biến số, cuối cùng kết thúc chương trình.</p>
+
+<h2>Hàm băm FNV-1a</h2>
+<p>Kiểm tra hàm <code>sub_401216</code> thì ta thấy một cấu trúc khá thú vị:</p>
+<a class="shot" href="ragebait/hash.png"><img src="ragebait/hash.png" width="689" height="218" alt="Mã giả hàm sub_401216" loading="lazy"></a>
+<p>Đây là cấu trúc băm Fowler–Noll–Vo (RFC 9923), cụ thể là FNV-1a, một cấu trúc băm khá lạ, khi tìm hiểu thì mình biết hàm băm này không phải hàm băm mật mã (tức là nó có thể đảo ngược đầu ra về đầu vào) mà là một cấu trúc băm dành cho cấu trúc dữ liệu hash table và hash map.</p>
+
+<h2>Mảng 1009 hàm</h2>
+<p>Cuối cùng kiểm tra mảng <code>off_44E080</code> và đây là lúc tác giả ragebait người chơi.</p>
+<a class="shot" href="ragebait/table.png"><img src="ragebait/table.png" width="1158" height="997" alt="Bảng con trỏ hàm off_44E080" loading="lazy"></a>
+<p>Một mảng với 1009 phần tử!!!!!!!!!!!!!!!!!!!!!!! Một con số nghe thật kinh hoàng ☹️</p>
+<p>Đúng vậy, để tìm ra flag, chúng ta phải dò trong 1009 phần tử này để biết phần tử nào là hàm trả về kết quả được dùng tạo flag.</p>
+<p>Để biết được phần tử nào trong mảng này là mảng đúng thì chúng ta kiểm tra thử một vài hàm ở các vị trí đầu tiên</p>
+<a class="shot" href="ragebait/junk-1.png"><img src="ragebait/junk-1.png" width="799" height="508" alt="Hàm rác sub_41CDD2" loading="lazy"></a>
+<a class="shot" href="ragebait/junk-2.png"><img src="ragebait/junk-2.png" width="763" height="381" alt="Hàm rác sub_43FDA7" loading="lazy"></a>
+<a class="shot" href="ragebait/junk-3.png"><img src="ragebait/junk-3.png" width="508" height="415" alt="Hàm rác sub_4382BC" loading="lazy"></a>
+<a class="shot" href="ragebait/junk-4.png"><img src="ragebait/junk-4.png" width="780" height="503" alt="Hàm rác sub_42ECA6" loading="lazy"></a>
+<p>Dễ thấy phần lớn các hàm đều có một đặc điểm là thực hiện rất nhiều các tính toán phức tạp rồi sau đó thoát luôn như chưa có gì xảy ra =)))))))))))).</p>
+<p>Đây chính là các hàm rác (junk function) được nhét vào để đánh đố người chơi, ban đầu mình đã hoảng vãi và lần mò cửa sổ Strings và nhận thấy một chuỗi rất thú vị mà ngay trong một số hàm trên cũng có đó là chuỗi <code>“[SUCCESS]...”</code>, mình nghĩ là hàm đích sẽ phải gọi đến chuỗi này và nhanh chóng check xref và nhận lại cái kết là có tới 120 hàm xref tới chuỗi này =)))))))).</p>
+<a class="shot" href="ragebait/xrefs.png"><img src="ragebait/xrefs.png" width="1012" height="428" alt="Cửa sổ xrefs với 120 tham chiếu tới chuỗi SUCCESS" loading="lazy"></a>
+
+<h2>Lọc hàm có return</h2>
+<p>Mình với Gemini đã mất gần 2 tiếng chạy đủ thứ script lọc nào là kích thước hàm, hàm nhận tham số và hàm không nhận tham số (cái nào cũng ra hơn trăm output) và chả hiểu sao không hề để ý vấn đề hàm có trả về kết quả hay không =)))))))))).</p>
+<p>Sau khi nhận ra sự ngáo ngơ này thì mình đã nhanh chóng bắt Gemini gen ra script check xem trong 1009 hàm này có hàm nào thực hiện <code>return</code> không:</p>
+<div class="code"><div class="bar"><span>IDC</span><button type="button" class="copy">Sao chép</button></div><pre><code>#include &lt;idc.idc&gt;
+
+static main() {
+    auto array_start = 0x44E080;
+    auto num_funcs = 1009;
+    auto i, func_ptr, func_addr;
+    auto flags;
+    auto count = 0;
+
+    Message(&quot;\n[*] DANG QUET CAC HAM CO RETURN (BO QUA TREN 1000 CAI BAY NORETURN)...\n&quot;);
+    Message(&quot;---------------------------------------------------\n&quot;);
+
+    for (i = 0; i &lt; num_funcs; i++) {
+        func_ptr = array_start + (i * 8);
+        func_addr = qword(func_ptr);
+        if (func_addr != BADADDR) {
+            // Lay co thuoc tinh cua ham
+            flags = get_func_attr(func_addr, FUNCATTR_FLAGS);
+            // Neu ham ton tai (flags != -1) va KHONG chua co FUNC_NORET (bit 1)
+            if (flags != -1 &amp;&amp; (flags &amp; FUNC_NORET) == 0) {
+                Message(&quot;[+] BINGO! Index %04d | Dia chi: 0x%X -&gt; Day la ham co return!\n&quot;, i, func_addr);
+                count++;
+            }
+        }
+    }
+    Message(&quot;---------------------------------------------------\n&quot;);
+    Message(&quot;[*] Quet hoan tat! Tim thay %d ham hop le.\n&quot;, count);
+}</code></pre></div>
+<a class="shot" href="ragebait/scan-result.png"><img src="ragebait/scan-result.png" width="780" height="160" alt="Kết quả script: index 0714, địa chỉ 0x42FE9C" loading="lazy"></a>
+<p>Kết quả là tìm thấy duy nhất 1 hàm là có thực hiện trả về kết quả.</p>
+<a class="shot" href="ragebait/target.png"><img src="ragebait/target.png" width="1339" height="547" alt="Mã giả hàm đích sub_42FE9C" loading="lazy"></a>
+<p>TADA!!!!!!!!!</p>
+
+<h2>Phân tích hàm đích</h2>
+<p>Vậy là đã tìm ra hàm đích trong 1009 hàm, việc tiếp theo là phân tích hàm này:</p>
+<ol>
+<li>Chương trình dùng phép toán <code>(i &amp; 3)</code> để chia 32 ký tự đầu vào thành 4 luồng song song, mỗi luồng chứa đúng 8 ký tự.
+<ul><li>Luồng 1 (v4): vị trí 0, 4, 8, 12, 16, 20, 24, 28</li><li>Luồng 2 (v5): vị trí 1, 5, 9, 13, 17, 21, 25, 29...</li></ul></li>
+<li>Mỗi luồng sẽ được biến đổi độc lập bằng cách lấy giá trị kí tự đã biến đổi trước đó nhân với 131 và cộng với mã ASCII của kí tự hiện tại:
+<p class="math"><i>C<sub>i</sub></i> = <i>C</i><sub><i>i</i>−1</sub> × 131 + <i>ASCII<sub>c</sub></i></p></li>
+<li>Cuối cùng, nó so sánh 4 kí tự thu được với 4 hằng số được hardcode sẵn trong chương trình (<code>0x112996D9AE479FD</code>, <code>0xEFB70B2A601818</code>, ...). Nếu khớp hoàn toàn, nó in <code>[SUCCESS] Flag: ...</code> và return.</li>
+</ol>
+
+<h2>Đảo ngược và lấy flag</h2>
+<p>Vậy chúng ta cần thực hiện đảo ngược hàm biến đổi này bằng thuật toán sau:</p>
+<ol>
+<li>Lấy 4 hằng số hardcode sẵn chia dư cho 131, khi đó hằng số này sẽ trả về mã ASCII của kí tự hiện tại và ta xác định được <i>C<sub>i</sub></i></li>
+<li>Sau đó lấy <i>C<sub>i</sub></i> − <i>ASCII<sub>c</sub></i> = <i>C</i><sub><i>i</i>−1</sub> × 131, vậy ta chỉ cần chia kết quả này cho 131 là lấy được <i>C</i><sub><i>i</i>−1</sub>. Nếu chuỗi kí tự dài hơn, ta lấy <i>C<sub>i</sub></i> − <i>ASCII<sub>c</sub></i> chia dư cho 131 để lấy được mã ASCII của <i>C</i><sub><i>i</i>−1</sub> và tiếp tục đến khi kết quả nhỏ hơn 131.</li>
+<li>Tra bảng mã ASCII ta sẽ có được giá trị của kí tự đầu tiên trong chuỗi.</li>
+</ol>
+<p>Tất nhiên chúng ta sẽ dùng code Python để thực hiện đảo ngược và lấy flag:</p>
+<div class="code"><div class="bar"><span>Python</span><button type="button" class="copy">Sao chép</button></div><pre><code># Các mã Hash mục tiêu
+v4 = 0x112996D9AE479FD
+v5 = 0xEFB70B2A601818
+v6 = 0x11C799CC5063AC2
+v7 = 0x1100D35EADC1177
+
+def decode_bkdr(hash_val, length):
+    chars = []
+    for _ in range(length):
+        # Lấy ký tự cuối bằng phép chia lấy dư
+        chars.append(chr(hash_val % 131))
+        # Lùi về trạng thái Hash trước đó
+        hash_val //= 131
+    # Đảo ngược mảng để trả về đúng thứ tự từ trái qua phải
+    return chars[::-1]
+
+# Cờ có 32 ký tự, chia làm 4 luồng (mỗi luồng đúng 8 ký tự)
+stream_0 = decode_bkdr(v4, 8)
+stream_1 = decode_bkdr(v5, 8)
+stream_2 = decode_bkdr(v6, 8)
+stream_3 = decode_bkdr(v7, 8)
+
+print(&quot;[*] Các luồng ký tự đã giải mã:&quot;)
+print(f&quot;Luồng 1 (v4): {stream_0}&quot;)
+print(f&quot;Luồng 2 (v5): {stream_1}&quot;)
+print(f&quot;Luồng 3 (v6): {stream_2}&quot;)
+print(f&quot;Luồng 4 (v7): {stream_3}&quot;)
+
+# Đan xen 4 luồng lại để khôi phục toàn bộ 32 ký tự cờ
+flag = &quot;&quot;
+for i in range(32):
+    if i % 4 == 0: flag += stream_0[i // 4]
+    elif i % 4 == 1: flag += stream_1[i // 4]
+    elif i % 4 == 2: flag += stream_2[i // 4]
+    elif i % 4 == 3: flag += stream_3[i // 4]
+
+print(&quot;-&quot; * 40)
+print(f&quot;[+] Toàn bộ Flag (32 ký tự) là: {flag}&quot;)</code></pre></div>
+<p>Chạy chương trình này và lấy được flag là:</p>
+<p class="flag"><code>texsaw{VVhYd_U_M4k3_mE_s0_4n6ry}</code></p>
+
+  </article>
+  </main>
+  <footer class="wrap">© 2026 revnerd. <a href="../">Về trang chủ</a>.</footer>
+  <script>
+    const btn = document.getElementById("theme");
+    function setTheme(t) {
+      document.documentElement.dataset.theme = t;
+      btn.textContent = t === "dark" ? "Nền sáng" : "Nền tối";
+    }
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    setTheme(saved || "light");
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+    document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(b.closest(".code").querySelector("code").textContent);
+        b.textContent = "Đã chép";
+      } catch (e) { b.textContent = "Không chép được"; }
+      setTimeout(() => (b.textContent = "Sao chép"), 1500);
+    }));
+  </script>
+</body>
+</html>
