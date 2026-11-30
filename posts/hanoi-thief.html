@@ -85,6 +85,7 @@
     .shot img { display: block; max-width: 100%; height: auto; }
     .shots2 { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 18px; }
     .shots2 .shot { margin-bottom: 0; }
+    .credit { margin: -10px 0 18px; font-size: .82rem; color: var(--muted); text-align: center; }
     .code { margin-bottom: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
     .bar { display: flex; justify-content: space-between; padding: 6px 14px; border-bottom: 1px solid var(--line); font: .82rem var(--mono); color: var(--muted); }
     .copy { font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; }
@@ -112,11 +113,12 @@
     <p class="meta"><b>Malware Analysis</b> Chiến dịch phishing giả CV nhắm vào nhà tuyển dụng, đánh cắp dữ liệu trình duyệt qua DLL sideloading. Tác giả: revnerd.</p>
 
 <h2>I. Thông tin</h2>
-<p>Nhóm APT của SEQRITE Labs đã theo dõi các mối đe dọa trên toàn cầu và gần đây phát hiện một chiến dịch nhắm vào các phòng CNTT và nhà tuyển dụng nhân sự tại Việt Nam, sử dụng các payload giả mạo dưới dạng sơ yếu lý lịch (CV). Các nhà nghiên cứu khác cũng đã ghi nhận hoạt động tương tự.</p>
+<p>Nhóm APT của <a href="https://www.seqrite.com/vi/blog/operation-hanoi-thief-threat-actor-targets-vietnamese-it-professionals-and-recruitment-teams/" target="_blank" rel="noopener noreferrer">SEQRITE Labs</a> đã theo dõi các mối đe dọa trên toàn cầu và gần đây phát hiện một chiến dịch nhắm vào các phòng CNTT và nhà tuyển dụng nhân sự tại Việt Nam, sử dụng các payload giả mạo dưới dạng sơ yếu lý lịch (CV). Các nhà nghiên cứu khác cũng đã ghi nhận hoạt động tương tự.</p>
 <p>Vào ngày 3/11/2025, một tệp <code>.zip</code> dùng để phishing là <code>Le-Xuan-Son_CV.zip</code> được phát hiện, tệp này được nén lại để che giấu tải trọng bên trong. Tệp có các file sau:</p>
 <a class="shot" href="hanoi-thief/zip-contents.png"><img src="hanoi-thief/zip-contents.png" alt="Nội dung file nén Le-Xuan-Son_CV.zip gồm CV.pdf.lnk và offsec-certified-professional.png" loading="lazy"></a>
 <p>Tệp đầu tiên là tệp LNK có tên <code>CV.pdf.lnk</code>, tệp thứ hai là payload giả có tên <code>offsec-certified-professional.png</code>, đóng vai trò là mồi nhử và cũng là nơi chứa payload tập lệnh <code>.bat</code> (batch).</p>
 <a class="shot" href="hanoi-thief/attack-flow.png"><img src="hanoi-thief/attack-flow.png" alt="Sơ đồ luồng tấn công của chiến dịch Hanoi Thief" loading="lazy"></a>
+<p class="credit">Nguồn ảnh: <a href="https://www.seqrite.com/vi/blog/operation-hanoi-thief-threat-actor-targets-vietnamese-it-professionals-and-recruitment-teams/" target="_blank" rel="noopener noreferrer">SEQRITE Labs</a></p>
 
 <h2>II. Phân tích</h2>
 <a class="shot" href="hanoi-thief/lnk-intro.png"><img src="hanoi-thief/lnk-intro.png" alt="Giới thiệu về cấu trúc tệp shortcut .lnk" loading="lazy"></a>
@@ -233,6 +235,15 @@ quit</code></pre></div>
   <li>DLL này thực hiện lấy dữ liệu duyệt web của người dùng trên Chrome và Edge, sau đó gửi dữ liệu này về một C2 server.</li>
 </ol>
 
+<h2>IV. IOC</h2>
+<table class="cmdtab">
+  <tr><th>Băm (SHA-256)</th><th>Loại phần mềm độc hại</th></tr>
+  <tr><td>1beb8fb1b6283dc7fffedcc2f058836d895d92b2fb2c37d982714af648994fed</td><td>Tệp ZIP</td></tr>
+  <tr><td>77373ee9869b492de0db2462efd5d3eff910b227e53d238fae16ad011826388a</td><td>Tệp LNK</td></tr>
+  <tr><td>693ea9f0837c9e0c0413da6198b6316a6ca6dfd9f4d3db71664d2270a65bcf38</td><td>Tải trọng đa ngôn ngữ giả (PDF, Batch)</td></tr>
+  <tr><td>48e18db10bf9fa0033affaed849f053bd20c59b32b71855d1cc72f613d0cac4b</td><td>Tệp DLL</td></tr>
+</table>
+<p class="credit">Nguồn: <a href="https://www.seqrite.com/vi/blog/operation-hanoi-thief-threat-actor-targets-vietnamese-it-professionals-and-recruitment-teams/" target="_blank" rel="noopener noreferrer">SEQRITE Labs</a></p>   
   </article>
   </main>
   <footer class="wrap">© 2026 revnerd. <a href="../">Về trang chủ</a>.</footer>
